@@ -1,26 +1,94 @@
 import { Request, Response } from "express";
 import Listing from "./listing.model";
 
-// Get All Approved Listings
+// Get All Approved Listings with Search, Filter, Sorting & Pagination
 export const getAllListings = async (
   req: Request,
   res: Response
 ) => {
   try {
-    const listings = await Listing.find({
+    const {
+      search,
+      category,
+      condition,
+      minPrice,
+      maxPrice,
+      sort,
+      page = "1",
+      limit = "10",
+    } = req.query;
+
+    const filter: any = {
       status: "APPROVED",
-    })
+    };
+
+    // Search by title or description
+    if (search) {
+      filter.$or = [
+        { title: { $regex: search, $options: "i" } },
+        { description: { $regex: search, $options: "i" } },
+      ];
+    }
+
+    // Filter by category
+    if (category) {
+      filter.category = category;
+    }
+
+    // Filter by condition
+    if (condition) {
+      filter.condition = condition;
+    }
+
+    // Filter by price range
+    if (minPrice || maxPrice) {
+      filter.price = {};
+
+      if (minPrice) {
+        filter.price.$gte = Number(minPrice);
+      }
+
+      if (maxPrice) {
+        filter.price.$lte = Number(maxPrice);
+      }
+    }
+
+    // Sorting
+    let sortOption: any = { createdAt: -1 };
+
+    if (sort === "price_asc") {
+      sortOption = { price: 1 };
+    } else if (sort === "price_desc") {
+      sortOption = { price: -1 };
+    }
+
+    // Pagination
+    const currentPage = Math.max(1, Number(page) || 1);
+    const pageLimit = Math.min(50, Math.max(1, Number(limit) || 10));
+    const skip = (currentPage - 1) * pageLimit;
+
+    const totalListings = await Listing.countDocuments(filter);
+
+    const listings = await Listing.find(filter)
       .populate("category", "name slug")
       .populate("seller", "name profileImage")
-      .sort({ createdAt: -1 });
+      .sort(sortOption)
+      .skip(skip)
+      .limit(pageLimit);
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "Listings retrieved successfully",
+      pagination: {
+        totalListings,
+        currentPage,
+        totalPages: Math.ceil(totalListings / pageLimit),
+        limit: pageLimit,
+      },
       data: listings,
     });
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Failed to retrieve listings",
     });
@@ -68,13 +136,13 @@ export const createListing = async (
       location,
     });
 
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
       message: "Listing created successfully. Waiting for admin approval.",
       data: listing,
     });
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Failed to create listing",
     });
