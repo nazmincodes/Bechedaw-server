@@ -7,6 +7,7 @@ import {
   getSellerListings,
   updateListing,
   deleteListing,
+  rejectListing,
 } from "./listing.controller";
 
 import { verifyToken } from "../../middlewares/auth.middleware";
@@ -41,13 +42,6 @@ router.patch(
   updateListing
 );
 
-// Approve Listing (Only Admin)
-router.patch(
-  "/:id/approve",
-  verifyToken,
-  verifyRole("ADMIN"),
-  approveListing
-);
 // Delete Seller's Own Listing
 router.delete(
   "/:id",
@@ -55,5 +49,21 @@ router.delete(
   verifyRole("SELLER"),
   deleteListing
 );
+
+// Approve Listing (Only Admin)
+router.patch(
+  "/:id/approve",
+  verifyToken,
+  verifyRole("ADMIN"),
+  approveListing
+);
+// Reject Listing (Only Admin)
+router.patch(
+  "/:id/reject",
+  verifyToken,
+  verifyRole("ADMIN"),
+  rejectListing
+); 
+
 
 export default router;

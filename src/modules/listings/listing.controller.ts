@@ -356,3 +356,53 @@ export const deleteListing = async (
     });
   }
 };
+
+// Reject Listing (Only Admin)
+export const rejectListing = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const { id } = req.params;
+    const { rejectionReason } = req.body;
+
+    if (!rejectionReason) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a rejection reason.",
+      });
+    }
+
+    const listing = await Listing.findById(id);
+
+    if (!listing) {
+      return res.status(404).json({
+        success: false,
+        message: "Listing not found.",
+      });
+    }
+
+    if (listing.status !== "PENDING") {
+      return res.status(400).json({
+        success: false,
+        message: "Only pending listings can be rejected.",
+      });
+    }
+
+    listing.status = "REJECTED";
+    listing.rejectionReason = rejectionReason;
+
+    await listing.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Listing rejected successfully.",
+      data: listing,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to reject listing.",
+    });
+  }
+};
