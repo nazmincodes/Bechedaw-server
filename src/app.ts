@@ -9,6 +9,7 @@ import reviewRoutes from "./modules/reviews/review.route";
 import sellerApplicationRoutes from "./modules/sellerApplications/sellerApplication.route";
 import aiRoutes from "./modules/ai/ai.route";
 import authRoutes from "./modules/auth/auth.route";
+import analyticsRoutes from "./modules/analytics/analytics.route";
 
 const app = express();
 
@@ -49,5 +50,8 @@ app.use("/api/ai", aiRoutes);
 
 //auth routes
 app.use("/api/auth", authRoutes);
+
+//analytics routes
+app.use("/api/analytics", analyticsRoutes);
 
 export default app;
