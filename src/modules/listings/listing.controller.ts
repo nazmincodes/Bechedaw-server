@@ -188,3 +188,171 @@ export const approveListing = async (
     });
   }
 };
+
+// Get Seller's Own Listings
+export const getSellerListings = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const authReq = req as Request & {
+      user?: {
+        id: string;
+        role: string;
+      };
+    };
+
+    if (!authReq.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Please login first.",
+      });
+    }
+
+    const listings = await Listing.find({
+      seller: authReq.user.id,
+    })
+      .populate("category", "name slug")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      message: "Your listings retrieved successfully",
+      data: listings,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve your listings",
+    });
+  }
+};
+
+// Update Seller's Own Listing
+export const updateListing = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const authReq = req as Request & {
+      user?: {
+        id: string;
+        role: string;
+      };
+    };
+
+    if (!authReq.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Please login first.",
+      });
+    }
+
+    const { id } = req.params;
+
+    const listing = await Listing.findOne({
+      _id: id,
+      seller: authReq.user.id,
+    });
+
+    if (!listing) {
+      return res.status(404).json({
+        success: false,
+        message: "Listing not found or you are not authorized.",
+      });
+    }
+
+    if (listing.status !== "PENDING") {
+      return res.status(400).json({
+        success: false,
+        message: "Only pending listings can be updated.",
+      });
+    }
+
+    const {
+      title,
+      description,
+      price,
+      condition,
+      images,
+      category,
+      location,
+    } = req.body;
+
+    if (title !== undefined) listing.title = title;
+    if (description !== undefined) listing.description = description;
+    if (price !== undefined) listing.price = price;
+    if (condition !== undefined) listing.condition = condition;
+    if (images !== undefined) listing.images = images;
+    if (category !== undefined) listing.category = category;
+    if (location !== undefined) listing.location = location;
+
+    await listing.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Listing updated successfully.",
+      data: listing,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update listing.",
+    });
+  }
+};
+
+// Delete Seller's Own Listing
+export const deleteListing = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const authReq = req as Request & {
+      user?: {
+        id: string;
+        role: string;
+      };
+    };
+
+    if (!authReq.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Please login first.",
+      });
+    }
+
+    const { id } = req.params;
+
+    const listing = await Listing.findOne({
+      _id: id,
+      seller: authReq.user.id,
+    });
+
+    if (!listing) {
+      return res.status(404).json({
+        success: false,
+        message: "Listing not found or you are not authorized.",
+      });
+    }
+
+    if (listing.status === "SOLD") {
+      return res.status(400).json({
+        success: false,
+        message: "Sold listings cannot be deleted.",
+      });
+    }
+
+    await Listing.findByIdAndDelete(id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Listing deleted successfully.",
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to delete listing.",
+    });
+  }
+};
