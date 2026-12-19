@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../users/user.model";
 
+// Register User
 export const registerUser = async (req: Request, res: Response) => {
   try {
     const { name, email, password } = req.body;
@@ -31,9 +32,16 @@ export const registerUser = async (req: Request, res: Response) => {
       password: hashedPassword,
     });
 
+    const token = jwt.sign(
+      { id: user._id, role: user.role },
+      process.env.JWT_SECRET as string,
+      { expiresIn: "7d" }
+    );
+
     return res.status(201).json({
       success: true,
       message: "Registration successful!",
+      token,
       user: {
         id: user._id,
         name: user.name,
@@ -49,6 +57,7 @@ export const registerUser = async (req: Request, res: Response) => {
   }
 };
 
+// Login User
 export const loginUser = async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
