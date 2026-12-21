@@ -406,3 +406,38 @@ export const rejectListing = async (
     });
   }
 };
+
+// Get Single Listing Details
+export const getSingleListing = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const { id } = req.params;
+
+    const listing = await Listing.findOne({
+      _id: id,
+      status: "APPROVED",
+    })
+      .populate("category", "name slug")
+      .populate("seller", "name profileImage");
+
+    if (!listing) {
+      return res.status(404).json({
+        success: false,
+        message: "Listing not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Listing details retrieved successfully",
+      data: listing,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve listing details",
+    });
+  }
+};

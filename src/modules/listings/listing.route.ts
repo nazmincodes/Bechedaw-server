@@ -2,6 +2,7 @@ import { Router } from "express";
 
 import {
   getAllListings,
+  getSingleListing,
   createListing,
   approveListing,
   getSellerListings,
@@ -25,6 +26,9 @@ router.post(
   verifyRole("SELLER"),
   createListing
 ); 
+
+// Get Single Listing Details
+router.get("/:id", getSingleListing);
 
 // Get Seller's Own Listings
 router.get(
