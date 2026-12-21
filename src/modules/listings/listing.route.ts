@@ -19,23 +19,37 @@ const router = Router();
 // Get All Approved Listings
 router.get("/", getAllListings);
 
+// Get Seller's Own Listings
+// IMPORTANT: Keep this route before /:id
+router.get(
+  "/my-listings",
+  verifyToken,
+  verifyRole("SELLER"),
+  getSellerListings
+);
+
 // Create New Listing (Only Seller)
 router.post(
   "/",
   verifyToken,
   verifyRole("SELLER"),
   createListing
-); 
+);
 
-// Get Single Listing Details
-router.get("/:id", getSingleListing);
-
-// Get Seller's Own Listings
-router.get(
-  "/my-listings",
+// Approve Listing (Only Admin)
+router.patch(
+  "/:id/approve",
   verifyToken,
-  verifyRole("SELLER"),
-  getSellerListings
+  verifyRole("ADMIN"),
+  approveListing
+);
+
+// Reject Listing (Only Admin)
+router.patch(
+  "/:id/reject",
+  verifyToken,
+  verifyRole("ADMIN"),
+  rejectListing
 );
 
 // Update Seller's Own Listing
@@ -54,20 +68,7 @@ router.delete(
   deleteListing
 );
 
-// Approve Listing (Only Admin)
-router.patch(
-  "/:id/approve",
-  verifyToken,
-  verifyRole("ADMIN"),
-  approveListing
-);
-// Reject Listing (Only Admin)
-router.patch(
-  "/:id/reject",
-  verifyToken,
-  verifyRole("ADMIN"),
-  rejectListing
-); 
-
+// Get Single Listing Details
+router.get("/:id", getSingleListing);
 
 export default router;
