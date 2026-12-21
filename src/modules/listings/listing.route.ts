@@ -2,6 +2,7 @@ import { Router } from "express";
 
 import {
   getAllListings,
+  getAllListingsForAdmin,
   getSingleListing,
   createListing,
   approveListing,
@@ -70,5 +71,13 @@ router.delete(
 
 // Get Single Listing Details
 router.get("/:id", getSingleListing);
+
+// Get All Listings (Only Admin)
+router.get(
+  "/admin/all",
+  verifyToken,
+  verifyRole("ADMIN"),
+  getAllListingsForAdmin
+);
 
 export default router;

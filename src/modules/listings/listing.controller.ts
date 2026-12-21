@@ -441,3 +441,42 @@ export const getSingleListing = async (
     });
   }
 };
+
+// Get All Listings (Only Admin)
+export const getAllListingsForAdmin = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const { status, search } = req.query;
+
+    const filter: any = {};
+
+    if (status && status !== "ALL") {
+      filter.status = status;
+    }
+
+    if (search) {
+      filter.$or = [
+        { title: { $regex: search, $options: "i" } },
+        { description: { $regex: search, $options: "i" } },
+      ];
+    }
+
+    const listings = await Listing.find(filter)
+      .populate("category", "name slug")
+      .populate("seller", "name email")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      message: "All listings retrieved successfully",
+      data: listings,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve listings",
+    });
+  }
+};
