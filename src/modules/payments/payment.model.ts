@@ -52,6 +52,15 @@ const paymentSchema = new Schema(
     timestamps: true,
   }
 );
+paymentSchema.index(
+  { order: 1, paymentMethod: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      status: "PENDING",
+    },
+  }
+);
 
 const Payment = mongoose.model("Payment", paymentSchema);
 
