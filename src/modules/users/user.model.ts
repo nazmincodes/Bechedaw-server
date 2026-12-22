@@ -15,7 +15,10 @@ const userSchema = new Schema(
       lowercase: true,
       trim: true,
     },
-
+    googleId: {
+      type: String,
+      default: null,
+    },
     password: {
       type: String,
       required: true,
