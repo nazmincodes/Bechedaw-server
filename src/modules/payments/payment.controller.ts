@@ -250,7 +250,7 @@ export const initiateSSLPayment = async (
 
       success_url: `${backendUrl}/api/payments/sslcommerz/success`,
       fail_url: `${backendUrl}/api/payments/sslcommerz/fail`,
-      cancel_url: `${backendUrl}/api/payments/sslcommerz/cancel`,
+      cancel_url: `${backendUrl}/api/payments/sslcommerz/cancel?tran_id=${encodeURIComponent(payment.transactionId)}`,
       ipn_url: `${backendUrl}/api/payments/sslcommerz/ipn`,
 
       shipping_method: "Courier",
@@ -408,8 +408,7 @@ export const sslPaymentSuccess = async (
     );
 
     return res.redirect(
-      `${process.env.FRONTEND_URL}/dashboard/orders?payment=${
-        isSuccessful ? "success" : "failed"
+      `${process.env.FRONTEND_URL}/dashboard/orders?payment=${isSuccessful ? "success" : "failed"
       }`
     );
   } catch (error) {
@@ -461,7 +460,7 @@ export const sslPaymentCancel = async (
   res: Response
 ) => {
   try {
-    const { tran_id } = req.body;
+    const tran_id = req.body?.tran_id || req.query?.tran_id;
 
     if (tran_id) {
       await Payment.findOneAndUpdate(
@@ -476,18 +475,17 @@ export const sslPaymentCancel = async (
     }
 
     return res.redirect(
-      `${process.env.FRONTEND_URL}/dashboard/orders?payment=cancelled`
+      `${process.env.FRONTEND_URL}/dashboard`
     );
   } catch (error) {
     console.error("SSLCommerz cancel error:", error);
 
     return res.redirect(
-      `${process.env.FRONTEND_URL}/dashboard/orders?payment=cancelled`
+      `${process.env.FRONTEND_URL}/dashboard`
     );
   }
 };
-
-
+ 
 // SSLCommerz IPN Callback
 export const sslPaymentIPN = async (
   req: Request,

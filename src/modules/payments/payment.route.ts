@@ -3,6 +3,11 @@ import { Router } from "express";
 import {
   createPayment,
   getAllPayments,
+  initiateSSLPayment,
+  sslPaymentSuccess,
+  sslPaymentFail,
+  sslPaymentCancel,
+  sslPaymentIPN,
 } from "./payment.controller";
 
 import { verifyToken } from "../../middlewares/auth.middleware";
@@ -10,7 +15,14 @@ import { verifyRole } from "../../middlewares/role.middleware";
 
 const router = Router();
 
-// Create Payment (Only Buyer)
+// SSLCommerz Callbacks (No Login Required)
+router.post("/sslcommerz/success", sslPaymentSuccess);
+router.post("/sslcommerz/fail", sslPaymentFail);
+router.get("/sslcommerz/cancel", sslPaymentCancel);
+router.post("/sslcommerz/cancel", sslPaymentCancel);
+router.post("/sslcommerz/ipn", sslPaymentIPN);
+
+// Create Payment Record
 router.post(
   "/",
   verifyToken,
@@ -18,7 +30,15 @@ router.post(
   createPayment
 );
 
-// Get All Transactions (Only Admin)
+// Initiate SSLCommerz Payment
+router.post(
+  "/sslcommerz/initiate",
+  verifyToken,
+  verifyRole("USER"),
+  initiateSSLPayment
+);
+
+// Get All Transactions (Admin)
 router.get(
   "/admin/all",
   verifyToken,
