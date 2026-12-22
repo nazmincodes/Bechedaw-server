@@ -17,16 +17,23 @@ import { verifyRole } from "../../middlewares/role.middleware";
 
 const router = Router();
 
-// Get All Approved Listings
+// Get All Approved Listings with Search, Filter, Sorting & Pagination
 router.get("/", getAllListings);
 
 // Get Seller's Own Listings
-// IMPORTANT: Keep this route before /:id
 router.get(
   "/my-listings",
   verifyToken,
   verifyRole("SELLER"),
   getSellerListings
+);
+
+// Get All Listings for Admin
+router.get(
+  "/admin/all",
+  verifyToken,
+  verifyRole("ADMIN"),
+  getAllListingsForAdmin
 );
 
 // Create New Listing (Only Seller)
@@ -71,13 +78,5 @@ router.delete(
 
 // Get Single Listing Details
 router.get("/:id", getSingleListing);
-
-// Get All Listings (Only Admin)
-router.get(
-  "/admin/all",
-  verifyToken,
-  verifyRole("ADMIN"),
-  getAllListingsForAdmin
-);
 
 export default router;
