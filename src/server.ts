@@ -1,4 +1,5 @@
 import dotenv from "dotenv";
+
 dotenv.config();
 
 import app from "./app";
@@ -11,7 +12,8 @@ const startServer = async () => {
     await connectDB();
 
     app.listen(PORT, () => {
-      console.log(`Bechedaw Server running on port ${PORT}`);    });
+      console.log(`Bechedaw Server running on port ${PORT}`);
+    });
   } catch (error) {
     console.error("Server startup failed:", error);
     process.exit(1);

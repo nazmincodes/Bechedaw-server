@@ -47,6 +47,17 @@ const listingSchema = new Schema(
       required: true,
     },
 
+    views: {
+
+      type: Number,
+
+      default: 0,
+
+      min: 0,
+
+    },
+
+
     status: {
       type: String,
       enum: ["PENDING", "APPROVED", "REJECTED", "SOLD"],

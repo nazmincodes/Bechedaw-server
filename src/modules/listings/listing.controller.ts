@@ -39,6 +39,13 @@ export const getAllListings = async (
     if (condition) {
       filter.condition = condition;
     }
+    // Filter by location
+    if (location) {
+      filter.location = {
+        $regex: String(location).trim(),
+        $options: "i",
+      };
+    }
 
     // Filter by price range
     if (minPrice || maxPrice) {
@@ -60,6 +67,8 @@ export const getAllListings = async (
       sortOption = { price: 1 };
     } else if (sort === "price_desc") {
       sortOption = { price: -1 };
+    } else if (sort === "popular") {
+      sortOption = { views: -1, createdAt: -1 };
     }
 
     // Pagination
@@ -415,10 +424,18 @@ export const getSingleListing = async (
   try {
     const { id } = req.params;
 
-    const listing = await Listing.findOne({
-      _id: id,
-      status: "APPROVED",
-    })
+    const listing = await Listing.findOneAndUpdate(
+      {
+        _id: id,
+        status: "APPROVED",
+      },
+      {
+        $inc: { views: 1 },
+      },
+      {
+        new: true,
+      }
+    )
       .populate("category", "name slug")
       .populate("seller", "name profileImage");
 

@@ -10,13 +10,14 @@ import sellerApplicationRoutes from "./modules/sellerApplications/sellerApplicat
 import aiRoutes from "./modules/ai/ai.route";
 import authRoutes from "./modules/auth/auth.route";
 import analyticsRoutes from "./modules/analytics/analytics.route";
+import savedItemsRoutes from "./modules/savedItems/savedItems.route";
 
 const app = express();
 
 // Middlewares
 app.use(cors());
 app.use(express.json());
-
+app.use(express.urlencoded({ extended: true }));
 // Health Check Route
 app.get("/api/health", (req, res) => {
   res.status(200).json({
@@ -53,5 +54,8 @@ app.use("/api/auth", authRoutes);
 
 //analytics routes
 app.use("/api/analytics", analyticsRoutes);
+
+// Saved Items Routes
+app.use("/api/saved-items", savedItemsRoutes);
 
 export default app;

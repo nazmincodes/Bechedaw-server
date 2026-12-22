@@ -1,8 +1,8 @@
-
 import { Router } from "express";
 
 import {
   createOrder,
+  getBuyerOrders,
   getSellerOrders,
   updateOrderStatus,
 } from "./order.controller";
@@ -12,7 +12,7 @@ import { verifyRole } from "../../middlewares/role.middleware";
 
 const router = Router();
 
-// Create New Order (Only User)
+// Create New Order (Only Buyer)
 router.post(
   "/",
   verifyToken,
@@ -20,7 +20,15 @@ router.post(
   createOrder
 );
 
-// Get Seller Orders (Only Seller)
+// Get Buyer Orders
+router.get(
+  "/my-orders",
+  verifyToken,
+  verifyRole("USER"),
+  getBuyerOrders
+);
+
+// Get Seller Orders
 router.get(
   "/seller",
   verifyToken,
@@ -28,7 +36,7 @@ router.get(
   getSellerOrders
 );
 
-// Update Order Status (Only Seller)
+// Update Order Status
 router.patch(
   "/:id/status",
   verifyToken,

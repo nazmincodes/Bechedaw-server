@@ -23,10 +23,8 @@ export const createReview = async (
     }
 
     const buyer = authReq.user.id;
-
     const { orderId, rating, comment } = req.body;
 
-    // Find Order
     const order = await Order.findById(orderId);
 
     if (!order) {
@@ -36,7 +34,6 @@ export const createReview = async (
       });
     }
 
-    // Check Buyer
     if (order.buyer.toString() !== buyer) {
       return res.status(403).json({
         success: false,
@@ -44,7 +41,6 @@ export const createReview = async (
       });
     }
 
-    // Check Delivery Status
     if (order.orderStatus !== "DELIVERED") {
       return res.status(400).json({
         success: false,
@@ -52,7 +48,6 @@ export const createReview = async (
       });
     }
 
-    // Check Existing Review
     const existingReview = await Review.findOne({
       order: orderId,
       buyer,
@@ -65,7 +60,6 @@ export const createReview = async (
       });
     }
 
-    // Validate Rating
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
       return res.status(400).json({
         success: false,
@@ -73,7 +67,6 @@ export const createReview = async (
       });
     }
 
-    // Create Review
     const review = await Review.create({
       buyer,
       seller: order.seller,
@@ -83,15 +76,55 @@ export const createReview = async (
       comment,
     });
 
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
       message: "Review submitted successfully",
       data: review,
     });
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Failed to submit review",
+    });
+  }
+};
+
+// Get Buyer's Reviews
+export const getMyReviews = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const authReq = req as Request & {
+      user?: {
+        id: string;
+        role: string;
+      };
+    };
+
+    if (!authReq.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Please login first.",
+      });
+    }
+
+    const reviews = await Review.find({
+      buyer: authReq.user.id,
+    })
+      .populate("listing", "title images price")
+      .populate("seller", "name email")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      message: "Your reviews retrieved successfully",
+      data: reviews,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve reviews",
     });
   }
 };

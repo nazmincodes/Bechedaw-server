@@ -1,4 +1,3 @@
-
 import { Request, Response } from "express";
 import Order from "./order.model";
 import Listing from "../listings/listing.model";
@@ -25,11 +24,7 @@ export const createOrder = async (
 
     const buyer = authReq.user.id;
 
-    const {
-      listing,
-      deliveryAddress,
-      phone,
-    } = req.body;
+    const { listing, deliveryAddress, phone } = req.body;
 
     const product = await Listing.findById(listing);
 
@@ -72,6 +67,47 @@ export const createOrder = async (
     return res.status(500).json({
       success: false,
       message: "Failed to create order",
+    });
+  }
+};
+
+
+// Get Buyer Orders
+export const getBuyerOrders = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const authReq = req as Request & {
+      user?: {
+        id: string;
+        role: string;
+      };
+    };
+
+    if (!authReq.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Please login first.",
+      });
+    }
+
+    const orders = await Order.find({
+      buyer: authReq.user.id,
+    })
+      .populate("listing")
+      .populate("seller", "name email")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      message: "Buyer orders retrieved successfully",
+      data: orders,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve buyer orders",
     });
   }
 };
