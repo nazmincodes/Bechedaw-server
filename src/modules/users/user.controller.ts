@@ -43,3 +43,184 @@ export const getUserProfile = async (
     });
   }
 };
+
+// Get All Users (Only Admin)
+export const getAllUsers = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const { role, search } = req.query;
+
+    const filter: any = {};
+
+    // Filter by role
+    if (role && role !== "ALL") {
+      filter.role = role;
+    }
+
+    // Search by name or email
+    if (search) {
+      filter.$or = [
+        { name: { $regex: search, $options: "i" } },
+        { email: { $regex: search, $options: "i" } },
+      ];
+    }
+
+    const users = await User.find(filter)
+      .select("-password")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      message: "Users retrieved successfully",
+      data: users,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve users",
+    });
+  }
+};
+
+// Block or Unblock User (Only Admin)
+export const toggleUserBlock = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const { id } = req.params;
+
+    const user = await User.findById(id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    if (user.role === "ADMIN") {
+      return res.status(403).json({
+        success: false,
+        message: "Admin cannot be blocked",
+      });
+    }
+
+    user.isBlocked = !user.isBlocked;
+
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: user.isBlocked
+        ? "User blocked successfully"
+        : "User unblocked successfully",
+      data: {
+        _id: user._id,
+        name: user.name,
+        isBlocked: user.isBlocked,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update user status",
+    });
+  }
+};
+
+// Suspend or Reactivate Seller (Only Admin)
+export const toggleSellerSuspension = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const { id } = req.params;
+
+    const user = await User.findById(id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    if (user.role !== "SELLER") {
+      return res.status(400).json({
+        success: false,
+        message: "Only sellers can be suspended",
+      });
+    }
+
+    user.isSuspended = !user.isSuspended;
+
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: user.isSuspended
+        ? "Seller suspended successfully"
+        : "Seller reactivated successfully",
+      data: {
+        _id: user._id,
+        name: user.name,
+        isSuspended: user.isSuspended,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update seller status",
+    });
+  }
+};
+
+// Verify or Unverify User Account (Only Admin)
+export const toggleUserVerification = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const { id } = req.params;
+
+    const user = await User.findById(id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    if (user.role === "ADMIN") {
+      return res.status(400).json({
+        success: false,
+        message: "Admin account verification is not required",
+      });
+    }
+
+    user.isVerified = !user.isVerified;
+
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: user.isVerified
+        ? "Account verified successfully"
+        : "Account verification removed successfully",
+      data: {
+        _id: user._id,
+        name: user.name,
+        isVerified: user.isVerified,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update account verification",
+    });
+  }
+};

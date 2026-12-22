@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
+import User from "../modules/users/user.model";
 
 interface AuthRequest extends Request {
   user?: {
@@ -8,7 +9,7 @@ interface AuthRequest extends Request {
   };
 }
 
-export const verifyToken = (
+export const verifyToken = async (
   req: AuthRequest,
   res: Response,
   next: NextFunction
@@ -30,7 +31,35 @@ export const verifyToken = (
       process.env.JWT_SECRET as string
     ) as { id: string; role: string };
 
-    req.user = decoded;
+    const user = await User.findById(decoded.id).select(
+      "role isBlocked isSuspended"
+    );
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "User not found.",
+      });
+    }
+
+    if (user.isBlocked) {
+      return res.status(403).json({
+        success: false,
+        message: "Your account has been blocked.",
+      });
+    }
+
+    if (user.role === "SELLER" && user.isSuspended) {
+      return res.status(403).json({
+        success: false,
+        message: "Your seller account has been suspended.",
+      });
+    }
+
+    req.user = {
+      id: decoded.id,
+      role: user.role,
+    };
 
     next();
   } catch (error) {
