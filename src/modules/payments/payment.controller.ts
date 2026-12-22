@@ -82,3 +82,42 @@ export const createPayment = async (
     });
   }
 };
+
+// Get All Payments (Admin)
+export const getAllPayments = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const { status, paymentMethod } = req.query;
+
+    const filter: any = {};
+
+    // Filter by Payment Status
+    if (status && status !== "ALL") {
+      filter.status = status;
+    }
+
+    // Filter by Payment Method
+    if (paymentMethod && paymentMethod !== "ALL") {
+      filter.paymentMethod = paymentMethod;
+    }
+
+    const payments = await Payment.find(filter)
+      .populate("order", "orderStatus paymentStatus")
+      .populate("buyer", "name email")
+      .populate("seller", "name email")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      message: "All transactions retrieved successfully",
+      data: payments,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve transactions",
+    });
+  }
+};
