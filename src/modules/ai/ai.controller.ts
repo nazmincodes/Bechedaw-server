@@ -1,3 +1,4 @@
+
 import { Request, Response } from "express";
 import { GoogleGenAI } from "@google/genai";
 import Listing from "../listings/listing.model";
@@ -9,10 +10,10 @@ export const aiShoppingAssistant = async (
   try {
     const { message } = req.body;
 
-    if (!message) {
+    if (!message || typeof message !== "string") {
       return res.status(400).json({
         success: false,
-        message: "Please provide a message.",
+        message: "Please provide a valid message.",
       });
     }
 
@@ -34,42 +35,67 @@ export const aiShoppingAssistant = async (
     });
 
     const prompt = `
-      You are Bechedaw's AI Shopping Assistant.
+You are Bechedaw's AI Shopping Assistant.
 
-      Help customers find suitable products from this marketplace.
+Customer message: ${message}
 
-      Only recommend products from the following product list.
-      Never invent products, prices, or availability.
+Available approved products:
+${JSON.stringify(listings)}
 
-      If no product matches the customer's request,
-      politely explain that.
+Instructions:
+1. Recommend only products that match the customer's request.
+2. Never invent products, prices, or availability.
+3. Recommend a maximum of 5 products.
+4. If no product matches, clearly say no matching product was found.
+5. Use exact product prices from the database.
+6. All prices must be shown in BDT.
+7. Answer in the same language as the customer.
+8. Do not recommend products outside the provided list.
+9. Be helpful and concise.
 
-      Answer in the same language as the customer.
+Return your answer as JSON:
+{
+  "answer": "Your response to the customer",
+  "recommendedProductIds": ["product_id_1", "product_id_2"]
+}
 
-      All product prices are in Bangladeshi Taka (BDT).
-
-      Never convert prices into another currency.
-      Always show prices with BDT.
-
-      Use the exact product price from the database.
-
-      Available Products:
-      ${JSON.stringify(listings)}
-
-      Customer Message:
-      ${message}
-    `;
+If nothing matches, return an empty recommendedProductIds array.
+`;
 
     const response = await ai.models.generateContent({
       model: "gemini-3.5-flash-lite",
       contents: prompt,
     });
 
+    const responseText = response.text || "";
+
+    let aiResult = {
+      answer: responseText,
+      recommendedProductIds: [] as string[],
+    };
+
+    try {
+      const cleanedResponse = responseText
+        .replace(/```json/g, "")
+        .replace(/```/g, "")
+        .trim();
+
+      aiResult = JSON.parse(cleanedResponse);
+    } catch {
+      aiResult.answer = responseText;
+    }
+
+    const suggestedProducts = listings.filter((listing) =>
+      aiResult.recommendedProductIds.includes(
+        listing._id.toString()
+      )
+    );
+
     return res.status(200).json({
       success: true,
       message: "AI response generated successfully.",
-      aiResponse: response.text,
-      suggestedProducts: listings,
+      aiResponse: aiResult.answer,
+      suggestedProducts,
     });
   } catch (error: any) {
     return res.status(500).json({
