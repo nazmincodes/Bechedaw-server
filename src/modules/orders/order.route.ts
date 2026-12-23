@@ -5,6 +5,8 @@ import {
   getBuyerOrders,
   getSellerOrders,
   updateOrderStatus,
+  getAllOrdersForAdmin,
+  adminUpdateOrderStatus,
 } from "./order.controller";
 
 import { verifyToken } from "../../middlewares/auth.middleware";
@@ -12,31 +14,27 @@ import { verifyRole } from "../../middlewares/role.middleware";
 
 const router = Router();
 
-// Create New Order (Only Buyer)
-router.post(
-  "/",
-  verifyToken,
-  verifyRole("USER"),
-  createOrder
-);
+router.post("/", verifyToken, verifyRole("USER"), createOrder);
 
-// Get Buyer Orders
+router.get("/my-orders", verifyToken, verifyRole("USER"), getBuyerOrders);
+
+router.get("/seller", verifyToken, verifyRole("SELLER"), getSellerOrders);
+
+// Admin Order Management
 router.get(
-  "/my-orders",
+  "/admin/all",
   verifyToken,
-  verifyRole("USER"),
-  getBuyerOrders
+  verifyRole("ADMIN"),
+  getAllOrdersForAdmin
 );
 
-// Get Seller Orders
-router.get(
-  "/seller",
+router.patch(
+  "/admin/:id/status",
   verifyToken,
-  verifyRole("SELLER"),
-  getSellerOrders
+  verifyRole("ADMIN"),
+  adminUpdateOrderStatus
 );
 
-// Update Order Status
 router.patch(
   "/:id/status",
   verifyToken,

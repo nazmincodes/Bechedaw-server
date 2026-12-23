@@ -204,3 +204,96 @@ export const updateOrderStatus = async (
     });
   }
 };
+// Admin: Get All Orders
+export const getAllOrdersForAdmin = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const { orderStatus, paymentStatus } = req.query;
+
+    const filter: Record<string, unknown> = {};
+
+    if (typeof orderStatus === "string" && orderStatus !== "ALL") {
+      filter.orderStatus = orderStatus;
+    }
+
+    if (typeof paymentStatus === "string" && paymentStatus !== "ALL") {
+      filter.paymentStatus = paymentStatus;
+    }
+
+    const orders = await Order.find(filter)
+      .populate("buyer", "name email")
+      .populate("seller", "name email")
+      .populate("listing")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      message: "All orders retrieved successfully",
+      data: orders,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to retrieve orders",
+    });
+  }
+};
+
+// Admin: Update Order Status
+export const adminUpdateOrderStatus = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const { id } = req.params;
+    const { orderStatus } = req.body;
+
+    const allowedStatuses = [
+      "PENDING",
+      "CONFIRMED",
+      "SHIPPED",
+      "DELIVERED",
+      "CANCELLED",
+    ];
+
+    if (typeof id !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid order ID",
+      });
+    }
+
+    if (!allowedStatuses.includes(orderStatus)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid order status",
+      });
+    }
+
+    const order = await Order.findByIdAndUpdate(
+      id,
+      { orderStatus },
+      { new: true, runValidators: true }
+    );
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Order status updated successfully",
+      data: order,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to update order status",
+    });
+  }
+};
