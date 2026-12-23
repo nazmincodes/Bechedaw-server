@@ -1,7 +1,10 @@
 import { Router } from "express";
+
 import {
   createReview,
   getMyReviews,
+  getAllReviewsForAdmin,
+  deleteReviewByAdmin,
 } from "./review.controller";
 
 import { verifyToken } from "../../middlewares/auth.middleware";
@@ -9,7 +12,6 @@ import { verifyRole } from "../../middlewares/role.middleware";
 
 const router = Router();
 
-// Create Review
 router.post(
   "/",
   verifyToken,
@@ -17,12 +19,26 @@ router.post(
   createReview
 );
 
-// Get My Reviews
 router.get(
   "/my-reviews",
   verifyToken,
   verifyRole("USER"),
   getMyReviews
+);
+
+// Admin Review Management
+router.get(
+  "/admin/all",
+  verifyToken,
+  verifyRole("ADMIN"),
+  getAllReviewsForAdmin
+);
+
+router.delete(
+  "/admin/:id",
+  verifyToken,
+  verifyRole("ADMIN"),
+  deleteReviewByAdmin
 );
 
 export default router;

@@ -155,3 +155,24 @@ export const deleteCategory = async (
   }
 };
 
+
+// Admin: Get All Categories (Active + Inactive)
+export const getAllCategoriesForAdmin = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const categories = await Category.find().sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      message: "All categories retrieved successfully",
+      data: categories,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve categories",
+    });
+  }
+};

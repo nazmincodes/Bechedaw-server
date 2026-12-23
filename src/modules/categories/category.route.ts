@@ -2,6 +2,7 @@ import { Router } from "express";
 
 import {
   getAllCategories,
+  getAllCategoriesForAdmin,
   createCategory,
   updateCategory,
   deleteCategory,
@@ -13,6 +14,13 @@ import { verifyRole } from "../../middlewares/role.middleware";
 const router = Router();
 
 router.get("/", getAllCategories);
+
+router.get(
+  "/admin/all",
+  verifyToken,
+  verifyRole("ADMIN"),
+  getAllCategoriesForAdmin
+);
 
 router.post(
   "/",
