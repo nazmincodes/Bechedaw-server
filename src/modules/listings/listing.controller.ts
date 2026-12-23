@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import Listing from "./listing.model";
+import Listing from "./listing.model.js";
 
 // Get All Approved Listings with Search, Filter, Sorting & Pagination
 export const getAllListings = async (
@@ -13,6 +13,7 @@ export const getAllListings = async (
       condition,
       minPrice,
       maxPrice,
+      location,
       sort,
       page = "1",
       limit = "10",
@@ -497,3 +498,4 @@ export const getAllListingsForAdmin = async (
     });
   }
 };
+
