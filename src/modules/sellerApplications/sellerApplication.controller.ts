@@ -161,7 +161,7 @@ export const getAllSellerApplications = async (
   res: Response
 ) => {
   try {
-    const applications = await SellerApplication.find().sort({
+    const applications = await SellerApplication.find().populate("user", "name email").sort({
       createdAt: -1,
     });
 
