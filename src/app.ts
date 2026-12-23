@@ -17,8 +17,22 @@ import savedItemsRoutes from "./modules/savedItems/savedItems.route.js";
 
 const app = express();
 
+const allowedOrigins = [
+  "http://localhost:3000",
+  "https://bechedaw-client-orcin.vercel.app",
+  ...(process.env.FRONTEND_URL
+    ? [process.env.FRONTEND_URL.replace(/\/$/, "")]
+    : []),
+];
+
 app.use(cors({
-  origin: process.env.FRONTEND_URL || "http://localhost:3000",
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    return callback(new Error("Not allowed by CORS"));
+  },
   credentials: true,
 }));
 
@@ -50,3 +64,4 @@ app.use("/api/analytics", analyticsRoutes);
 app.use("/api/saved-items", savedItemsRoutes);
 
 export default app;
+
