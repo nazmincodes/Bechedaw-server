@@ -11,6 +11,7 @@ Bechedaw is a community-based buy and sell marketplace for pre-owned products. T
 ## Features
 
 ### Authentication & Authorization
+
 - User registration and login using BetterAuth.
 - JWT-based authentication and token verification.
 - Password hashing.
@@ -20,6 +21,7 @@ Bechedaw is a community-based buy and sell marketplace for pre-owned products. T
 - Blocked user and suspended seller protection.
 
 ### User Management
+
 - Retrieve user profiles.
 - Admin can view all users.
 - Block and unblock users.
@@ -27,12 +29,14 @@ Bechedaw is a community-based buy and sell marketplace for pre-owned products. T
 - Verify user accounts.
 
 ### Seller Management
+
 - Users can submit seller applications.
 - Admin can review seller applications.
 - Admin can approve or reject applications.
 - Approved applicants receive the SELLER role.
 
 ### Listing Management
+
 - Create, update, and delete product listings.
 - Admin approval and rejection of listings.
 - Only approved listings are publicly available.
@@ -43,6 +47,7 @@ Bechedaw is a community-based buy and sell marketplace for pre-owned products. T
 - Listing view tracking.
 
 ### Order Management
+
 - Buyers can place orders.
 - Buyers can view their order history.
 - Sellers can view and manage their orders.
@@ -50,6 +55,7 @@ Bechedaw is a community-based buy and sell marketplace for pre-owned products. T
 - Admin can view and manage all orders.
 
 ### Payment Management
+
 - SSLCommerz Sandbox integration.
 - Payment initiation and verification.
 - Success, failure, cancel, and IPN callbacks.
@@ -60,18 +66,21 @@ Bechedaw is a community-based buy and sell marketplace for pre-owned products. T
 **Note:** SSLCommerz Sandbox payment flow has been tested. Live payment processing has not been verified. Stripe integration is not currently available.
 
 ### Reviews and Saved Items
+
 - Buyers can save favorite listings.
 - Retrieve and remove saved items.
 - Buyers can review products after successful delivery.
 - Admin can view and manage reviews.
 
 ### AI Shopping Assistant
+
 - Google Gemini AI integration.
 - Shopping assistance based on marketplace listings.
 - Product recommendations from approved listings.
 - Backend-controlled AI API integration.
 
 ### Admin Dashboard & Analytics
+
 - User and seller statistics.
 - Listing status statistics.
 - Order statistics.
@@ -90,7 +99,7 @@ Bechedaw is a community-based buy and sell marketplace for pre-owned products. T
 - Mongoose
 - BetterAuth
 - JSON Web Token (JWT)
-- bcrypt
+- bcryptjs
 - Google Gemini AI
 - SSLCommerz
 - dotenv
@@ -168,9 +177,13 @@ BETTER_AUTH_SECRET=your_better_auth_secret
 
 FRONTEND_URL=http://localhost:3000
 BACKEND_URL=http://localhost:5000
+
+SSLCOMMERZ_STORE_ID=your_store_id
+SSLCOMMERZ_STORE_PASSWORD=your_store_password
+SSLCOMMERZ_IS_SANDBOX=true
 ```
 
-Configure the SSLCommerz Sandbox credentials required by the payment integration.
+Replace the placeholder values with your own credentials.
 
 **Security:** Never upload `.env` files, database credentials, API keys, or secret values to GitHub.
 
