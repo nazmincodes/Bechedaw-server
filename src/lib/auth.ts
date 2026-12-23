@@ -18,6 +18,17 @@ export const auth = betterAuth({
     process.env.FRONTEND_URL || "http://localhost:3000",
   ],
 
+  advanced: {
+    crossOriginCookies: {
+      enabled: true,
+    },
+    defaultCookieAttributes: {
+      sameSite: "none",
+      secure: true,
+      httpOnly: true,
+    },
+  },
+
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 6,
@@ -57,5 +68,3 @@ export const auth = betterAuth({
 
   plugins: [jwt()],
 });
-
-
