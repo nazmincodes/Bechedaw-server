@@ -8,10 +8,10 @@ import {
   sslPaymentFail,
   sslPaymentCancel,
   sslPaymentIPN,
-} from "./payment.controller";
+} from "./payment.controller.js";
 
-import { verifyToken } from "../../middlewares/auth.middleware";
-import { verifyRole } from "../../middlewares/role.middleware";
+import { verifyToken } from "../../middlewares/auth.middleware.js";
+import { verifyRole } from "../../middlewares/role.middleware.js";
 
 const router = Router();
 

@@ -1,9 +1,9 @@
 import { Request, Response } from "express";
 
-import User from "../users/user.model";
-import Listing from "../listings/listing.model";
-import Order from "../orders/order.model";
-import SellerApplication from "../sellerApplications/sellerApplication.model";
+import User from "../users/user.model.js";
+import Listing from "../listings/listing.model.js";
+import Order from "../orders/order.model.js";
+import SellerApplication from "../sellerApplications/sellerApplication.model.js";
 
 export const getAdminAnalytics = async (
   req: Request,

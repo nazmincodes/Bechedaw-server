@@ -1,9 +1,9 @@
 
 import { Request, Response } from "express";
-import Payment from "./payment.model";
-import Order from "../orders/order.model";
-import User from "../users/user.model";
-import { createSSLSession, validateSSLPayment } from "./sslcommerz.service";
+import Payment from "./payment.model.js";
+import Order from "../orders/order.model.js";
+import User from "../users/user.model.js";
+import { createSSLSession, validateSSLPayment } from "./sslcommerz.service.js";
 import crypto from "crypto";
 
 // Create Payment Record

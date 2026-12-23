@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { OAuth2Client } from "google-auth-library";
 import { randomBytes } from "crypto";
-import User from "../users/user.model";
+import User from "../users/user.model.js";
 
 const googleClient = new OAuth2Client(
   process.env.GOOGLE_CLIENT_ID

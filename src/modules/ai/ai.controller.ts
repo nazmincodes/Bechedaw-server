@@ -1,7 +1,7 @@
 
 import { Request, Response } from "express";
 import { GoogleGenAI } from "@google/genai";
-import Listing from "../listings/listing.model";
+import Listing from "../listings/listing.model.js";
 
 export const aiShoppingAssistant = async (
   req: Request,

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { aiShoppingAssistant } from "./ai.controller";
+import { aiShoppingAssistant } from "./ai.controller.js";
 
 const router = Router();
 

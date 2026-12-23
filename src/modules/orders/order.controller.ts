@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
-import Order from "./order.model";
-import Listing from "../listings/listing.model";
+import Order from "./order.model.js";
+import Listing from "../listings/listing.model.js";
 
 // Create New Order
 export const createOrder = async (

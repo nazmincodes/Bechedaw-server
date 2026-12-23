@@ -5,10 +5,10 @@ import {
   getMyReviews,
   getAllReviewsForAdmin,
   deleteReviewByAdmin,
-} from "./review.controller";
+} from "./review.controller.js";
 
-import { verifyToken } from "../../middlewares/auth.middleware";
-import { verifyRole } from "../../middlewares/role.middleware";
+import { verifyToken } from "../../middlewares/auth.middleware.js";
+import { verifyRole } from "../../middlewares/role.middleware.js";
 
 const router = Router();
 

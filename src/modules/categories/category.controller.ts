@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import mongoose from "mongoose";
-import Category from "./category.model";
+import Category from "./category.model.js";
 
 // Get All Active Categories
 export const getAllCategories = async (

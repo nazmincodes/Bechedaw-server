@@ -3,7 +3,7 @@ import {
   registerUser,
   loginUser,
   googleLogin,
-} from "./auth.controller";
+} from "./auth.controller.js";
 
 const router = Router();
 
