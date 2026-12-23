@@ -1,3 +1,5 @@
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
 const SSLCommerzPayment = require("sslcommerz-lts");
 
 const getSSLCommerzInstance = () => {

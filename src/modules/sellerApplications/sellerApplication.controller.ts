@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
-import SellerApplication from "./sellerApplication.model";
-import User from "../users/user.model";
+import SellerApplication from "./sellerApplication.model.js";
+import User from "../users/user.model.js";
 
 // Create Seller Application
 export const createSellerApplication = async (

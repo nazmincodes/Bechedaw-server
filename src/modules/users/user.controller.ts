@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import User from "./user.model";
+import User from "./user.model.js";
 
 // Get Own User Profile
 export const getUserProfile = async (

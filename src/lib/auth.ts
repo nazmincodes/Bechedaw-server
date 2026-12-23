@@ -1,0 +1,61 @@
+import { betterAuth } from "better-auth";
+import { mongodbAdapter } from "@better-auth/mongo-adapter";
+import { MongoClient } from "mongodb";
+import { jwt } from "better-auth/plugins";
+import User from "../modules/users/user.model.js";
+
+const client = new MongoClient(process.env.MONGODB_URI!);
+const db = client.db();
+
+export const auth = betterAuth({
+  database: mongodbAdapter(db, { client }),
+
+  baseURL: process.env.BETTER_AUTH_URL!,
+  basePath: "/api/better-auth",
+  secret: process.env.BETTER_AUTH_SECRET!,
+
+  trustedOrigins: [
+    process.env.FRONTEND_URL || "http://localhost:3000",
+  ],
+
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 6,
+  },
+
+  user: {
+    additionalFields: {
+      role: {
+        type: "string",
+        required: false,
+        defaultValue: "USER",
+        input: false,
+      },
+    },
+  },
+
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (newUser) => {
+          await User.updateOne(
+            { email: newUser.email.toLowerCase() },
+            {
+              $setOnInsert: {
+                name: newUser.name,
+                email: newUser.email.toLowerCase(),
+                password: "BETTER_AUTH_MANAGED",
+                role: "USER",
+              },
+            },
+            { upsert: true }
+          );
+        },
+      },
+    },
+  },
+
+  plugins: [jwt()],
+});
+
+

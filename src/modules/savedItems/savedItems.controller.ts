@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import mongoose from "mongoose";
-import SavedItem from "./savedItems.model";
-import Listing from "../listings/listing.model";
+import SavedItem from "./savedItems.model.js";
+import Listing from "../listings/listing.model.js";
 
 // Add Saved Item
 export const addSavedItem = async (

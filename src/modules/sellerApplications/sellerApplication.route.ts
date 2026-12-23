@@ -4,10 +4,10 @@ import {
   approveSellerApplication,
   rejectSellerApplication,
   getAllSellerApplications,
-} from "./sellerApplication.controller";
+} from "./sellerApplication.controller.js";
 
-import { verifyToken } from "../../middlewares/auth.middleware";
-import { verifyRole } from "../../middlewares/role.middleware";
+import { verifyToken } from "../../middlewares/auth.middleware.js";
+import { verifyRole } from "../../middlewares/role.middleware.js";
 
 const router = Router();
 

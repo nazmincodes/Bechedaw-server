@@ -4,10 +4,10 @@ import {
   addSavedItem,
   getMySavedItems,
   removeSavedItem,
-} from "./savedItems.controller";
+} from "./savedItems.controller.js";
 
-import { verifyToken } from "../../middlewares/auth.middleware";
-import { verifyRole } from "../../middlewares/role.middleware";
+import { verifyToken } from "../../middlewares/auth.middleware.js";
+import { verifyRole } from "../../middlewares/role.middleware.js";
 
 const router = Router();
 

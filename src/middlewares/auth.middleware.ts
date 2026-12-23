@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
-import User from "../modules/users/user.model";
+import { createRemoteJWKSet, jwtVerify } from "jose";
+import User from "../modules/users/user.model.js";
 
 interface AuthRequest extends Request {
   user?: {
@@ -8,6 +9,12 @@ interface AuthRequest extends Request {
     role: string;
   };
 }
+
+const betterAuthURL = process.env.BETTER_AUTH_URL || "http://localhost:5000";
+
+const JWKS = createRemoteJWKSet(
+  new URL(`${betterAuthURL}/api/better-auth/jwks`)
+);
 
 export const verifyToken = async (
   req: AuthRequest,
@@ -17,7 +24,7 @@ export const verifyToken = async (
   try {
     const authHeader = req.headers.authorization;
 
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    if (!authHeader?.startsWith("Bearer ")) {
       return res.status(401).json({
         success: false,
         message: "Access denied. No token provided.",
@@ -26,14 +33,41 @@ export const verifyToken = async (
 
     const token = authHeader.split(" ")[1];
 
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET as string
-    ) as { id: string; role: string };
+    let user;
 
-    const user = await User.findById(decoded.id).select(
-      "role isBlocked isSuspended"
-    );
+    try {
+      // Verify BetterAuth JWT using its public JWKS
+      const { payload } = await jwtVerify(token, JWKS, {
+        issuer: betterAuthURL,
+        audience: betterAuthURL,
+      });
+
+      if (typeof payload.email !== "string") {
+        return res.status(401).json({
+          success: false,
+          message: "Invalid BetterAuth token.",
+        });
+      }
+
+      user = await User.findOne({
+        email: payload.email.toLowerCase(),
+      });
+    } catch {
+      // Backward compatibility with existing JWT
+      try {
+        const decoded = jwt.verify(
+          token,
+          process.env.JWT_SECRET as string
+        ) as { id: string };
+
+        user = await User.findById(decoded.id);
+      } catch {
+        return res.status(401).json({
+          success: false,
+          message: "Invalid or expired token.",
+        });
+      }
+    }
 
     if (!user) {
       return res.status(401).json({
@@ -57,7 +91,7 @@ export const verifyToken = async (
     }
 
     req.user = {
-      id: decoded.id,
+      id: user._id.toString(),
       role: user.role,
     };
 
@@ -65,7 +99,7 @@ export const verifyToken = async (
   } catch (error) {
     return res.status(401).json({
       success: false,
-      message: "Invalid or expired token.",
+      message: "Authentication failed.",
     });
   }
 };
