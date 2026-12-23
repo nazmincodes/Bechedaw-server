@@ -2,15 +2,22 @@
 
 Bechedaw is a community-based buy and sell marketplace for pre-owned products. This repository contains the backend REST API built with Node.js, Express.js, TypeScript, and MongoDB.
 
+## Live Backend
+
+- **Live API:** https://bechedaw-server-zszm.onrender.com
+- **GitHub Repository:** https://github.com/nazmincodes/Bechedaw-server
+- **Health Check:** https://bechedaw-server-zszm.onrender.com/api/health
+
 ## Features
 
-### Authentication
-- User registration and login.
-- JWT-based authentication.
+### Authentication & Authorization
+- User registration and login using BetterAuth.
+- JWT-based authentication and token verification.
 - Password hashing.
-- Role-based access control.
+- Role-based access control (RBAC).
+- Google authentication.
 - Protected API routes.
-- Blocked and suspended account protection.
+- Blocked user and suspended seller protection.
 
 ### User Management
 - Retrieve user profiles.
@@ -20,52 +27,59 @@ Bechedaw is a community-based buy and sell marketplace for pre-owned products. T
 - Verify user accounts.
 
 ### Seller Management
-- Submit seller applications.
-- Admin can review applications.
-- Approve or reject seller applications.
-- Approved users receive SELLER role.
+- Users can submit seller applications.
+- Admin can review seller applications.
+- Admin can approve or reject applications.
+- Approved applicants receive the SELLER role.
 
 ### Listing Management
-- Create product listings.
-- Retrieve approved listings.
-- Retrieve individual product details.
-- Manage personal listings.
-- Update and delete listings.
-- Admin can approve or reject listings.
-- Search and filter listings.
+- Create, update, and delete product listings.
+- Admin approval and rejection of listings.
+- Only approved listings are publicly available.
+- Search by title and description.
+- Filter by category, condition, price, and location.
+- Sort by newest, price, and popularity.
+- Pagination support.
+- Listing view tracking.
 
 ### Order Management
-- Place product orders.
-- View buyer order history.
-- View seller orders.
-- Update order status.
-- Manage delivery information.
+- Buyers can place orders.
+- Buyers can view their order history.
+- Sellers can view and manage their orders.
+- Order status management.
+- Admin can view and manage all orders.
 
 ### Payment Management
-- Create payment records.
-- Support STRIPE and SSLCOMMERZ payment method selections.
-- Prevent duplicate payments for already-paid orders.
-- Admin can view payment transactions.
+- SSLCommerz Sandbox integration.
+- Payment initiation and verification.
+- Success, failure, cancel, and IPN callbacks.
+- Transaction records.
+- Duplicate payment prevention.
+- Admin transaction management.
 
-**Note:** Live Stripe and SSLCommerz payment gateway processing is not yet integrated.
+**Note:** SSLCommerz Sandbox payment flow has been tested. Live payment processing has not been verified. Stripe integration is not currently available.
 
 ### Reviews and Saved Items
-- Submit product reviews.
-- View personal reviews.
-- Save favorite listings.
-- Remove saved listings.
-- Retrieve saved items.
+- Buyers can save favorite listings.
+- Retrieve and remove saved items.
+- Buyers can review products after successful delivery.
+- Admin can view and manage reviews.
 
 ### AI Shopping Assistant
 - Google Gemini AI integration.
-- AI-powered shopping assistance.
-- Product recommendations based on marketplace listings.
+- Shopping assistance based on marketplace listings.
+- Product recommendations from approved listings.
+- Backend-controlled AI API integration.
 
-### Analytics
-- Total users and sellers.
-- Listing statistics.
+### Admin Dashboard & Analytics
+- User and seller statistics.
+- Listing status statistics.
 - Order statistics.
-- Marketplace revenue statistics.
+- Revenue statistics.
+- Monthly revenue information.
+- Popular category statistics.
+- Seller analytics.
+- Seller application trends.
 
 ## Technology Stack
 
@@ -74,18 +88,20 @@ Bechedaw is a community-based buy and sell marketplace for pre-owned products. T
 - TypeScript
 - MongoDB
 - Mongoose
+- BetterAuth
 - JSON Web Token (JWT)
 - bcrypt
 - Google Gemini AI
+- SSLCommerz
 - dotenv
 
 ## Project Structure
 
-```text id="q5w6er"
+```text
 Bechedaw-server/
-│
 ├── src/
 │   ├── config/
+│   ├── lib/
 │   ├── middlewares/
 │   ├── modules/
 │   │   ├── auth/
@@ -99,11 +115,8 @@ Bechedaw-server/
 │   │   ├── savedItems/
 │   │   ├── analytics/
 │   │   └── ai/
-│   │
 │   ├── app.ts
 │   └── server.ts
-│
-├── .env
 ├── package.json
 ├── tsconfig.json
 └── README.md
@@ -113,30 +126,28 @@ Bechedaw-server/
 
 ### Prerequisites
 
-Make sure you have installed:
-
 - Node.js
 - npm
-- MongoDB Atlas account or local MongoDB
+- MongoDB Atlas or local MongoDB
 - Git
 
 ### Installation
 
-Clone the backend repository:
+Clone the repository:
 
-```bash id="o1p4xr"
-git clone YOUR_BACKEND_REPOSITORY_URL
+```bash
+git clone https://github.com/nazmincodes/Bechedaw-server.git
 ```
 
-Navigate to the backend folder:
+Navigate to the project directory:
 
-```bash id="p2t7va"
+```bash
 cd Bechedaw-server
 ```
 
 Install dependencies:
 
-```bash id="m9k3fz"
+```bash
 npm install
 ```
 
@@ -144,36 +155,54 @@ npm install
 
 Create a `.env` file in the backend root directory.
 
-Add the following variables:
+Configure the required environment variables:
 
-```env id="h8s2qn"
+```env
 PORT=5000
 MONGODB_URI=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret
 GEMINI_API_KEY=your_gemini_api_key
+
+BETTER_AUTH_URL=http://localhost:5000
+BETTER_AUTH_SECRET=your_better_auth_secret
+
+FRONTEND_URL=http://localhost:3000
+BACKEND_URL=http://localhost:5000
 ```
 
-Replace the example values with your actual credentials.
+Configure the SSLCommerz Sandbox credentials required by the payment integration.
 
-**Important:** Never upload your `.env` file or expose API keys and database credentials on GitHub.
+**Security:** Never upload `.env` files, database credentials, API keys, or secret values to GitHub.
 
 ## Run the Server
 
 Start the development server:
 
-```bash id="r4y6wb"
+```bash
 npm run dev
 ```
 
-The backend will run at:
+Build the project:
 
-```text id="z7c3kp"
+```bash
+npm run build
+```
+
+Start the production server:
+
+```bash
+npm start
+```
+
+Local backend URL:
+
+```text
 http://localhost:5000
 ```
 
-Health check endpoint:
+Health check:
 
-```text id="v2n5jd"
+```text
 http://localhost:5000/api/health
 ```
 
@@ -181,6 +210,7 @@ http://localhost:5000/api/health
 
 | Module | Base Endpoint |
 |---|---|
+| BetterAuth | `/api/better-auth` |
 | Authentication | `/api/auth` |
 | Users | `/api/users` |
 | Categories | `/api/categories` |
@@ -193,42 +223,35 @@ http://localhost:5000/api/health
 | Analytics | `/api/analytics` |
 | AI Assistant | `/api/ai` |
 
-### Authentication and Roles
+## User Roles
 
 The application supports three roles:
 
-- USER – Buyer
-- SELLER – Approved seller
-- ADMIN – Administrator
+- **USER:** Buyer
+- **SELLER:** Approved seller
+- **ADMIN:** Administrator
 
-Protected endpoints require a valid JWT token in the Authorization header:
-
-```text
-Authorization: Bearer YOUR_JWT_TOKEN
-```
+Protected API endpoints require valid authentication. Role-based middleware controls access to restricted operations.
 
 ## Security
 
-- Passwords are stored using hashing.
-- JWT authentication protects private routes.
-- Role-based middleware restricts unauthorized access.
-- Blocked users are denied access.
-- Suspended sellers cannot access seller-only features.
-- Admin-only operations are protected.
+- Password hashing.
+- JWT authentication and verification.
+- Role-based authorization.
+- Protected API routes.
+- Blocked account protection.
+- Suspended seller protection.
+- Ownership checks for user and seller resources.
+- Server-side payment verification.
 
 ## Important Notes
 
-- New listings have PENDING status by default.
-- Only approved listings are publicly available.
+- New listings are created with PENDING status.
+- Only APPROVED listings are publicly available.
 - Seller applications require admin approval.
-- Payment records can be created, but real payment gateway processing is not yet available.
-
-## Future Improvements
-
-- Integrate Stripe or SSLCommerz.
-- Add advanced search and pagination.
-- Improve transaction processing.
-- Deploy the backend API.
+- Buyers can review products after delivery.
+- SSLCommerz Sandbox payment processing has been tested.
+- Production payment gateway processing has not been verified.
 
 ## License
 
