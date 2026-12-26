@@ -28,6 +28,11 @@ const userSchema = new Schema(
       type: String,
     },
 
+    address: {
+      type: String,
+      default: "",
+    },
+
     profileImage: {
       type: String,
       default: "",

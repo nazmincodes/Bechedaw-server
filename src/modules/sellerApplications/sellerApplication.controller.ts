@@ -177,3 +177,130 @@ export const getAllSellerApplications = async (
     });
   }
 }; 
+// Get Own Seller Profile
+export const getMySellerProfile = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const authReq = req as Request & {
+      user?: {
+        id: string;
+        role: string;
+      };
+    };
+
+    if (!authReq.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Please login first.",
+      });
+    }
+
+    const application = await SellerApplication.findOne({
+      user: authReq.user.id,
+      status: "APPROVED",
+    });
+
+    if (!application) {
+      return res.status(404).json({
+        success: false,
+        message: "Approved seller profile not found.",
+      });
+    }
+
+    const user = await User.findById(authReq.user.id).select(
+      "name email phone profileImage"
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Seller profile retrieved successfully.",
+      data: {
+        application,
+        user,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve seller profile.",
+    });
+  }
+};
+
+
+// Update Own Seller Profile
+export const updateMySellerProfile = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const authReq = req as Request & {
+      user?: {
+        id: string;
+        role: string;
+      };
+    };
+
+    if (!authReq.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Please login first.",
+      });
+    }
+
+    const {
+      businessName,
+      description,
+      phone,
+      address,
+    } = req.body;
+
+    if (
+      typeof businessName !== "string" ||
+      typeof description !== "string" ||
+      typeof phone !== "string" ||
+      typeof address !== "string" ||
+      !businessName.trim() ||
+      !description.trim() ||
+      !phone.trim() ||
+      !address.trim()
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "All profile fields are required.",
+      });
+    }
+
+    const application = await SellerApplication.findOne({
+      user: authReq.user.id,
+      status: "APPROVED",
+    });
+
+    if (!application) {
+      return res.status(404).json({
+        success: false,
+        message: "Approved seller profile not found.",
+      });
+    }
+
+    application.businessName = businessName.trim();
+    application.description = description.trim();
+    application.phone = phone.trim();
+    application.address = address.trim();
+
+    await application.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Seller profile updated successfully.",
+      data: application,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update seller profile.",
+    });
+  }
+};

@@ -20,6 +20,7 @@ const app = express();
 const allowedOrigins = [
   "http://localhost:3000",
   "https://bechedaw-client-orcin.vercel.app",
+  "https://sandbox.sslcommerz.com",
   ...(process.env.FRONTEND_URL
     ? [process.env.FRONTEND_URL.replace(/\/$/, "")]
     : []),

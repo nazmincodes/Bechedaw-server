@@ -4,6 +4,8 @@ import {
   approveSellerApplication,
   rejectSellerApplication,
   getAllSellerApplications,
+  getMySellerProfile,
+  updateMySellerProfile,
 } from "./sellerApplication.controller.js";
 
 import { verifyToken } from "../../middlewares/auth.middleware.js";
@@ -18,7 +20,21 @@ router.post(
   verifyRole("USER"),
   createSellerApplication
 );
+// Get Own Seller Profile
+router.get(
+  "/me",
+  verifyToken,
+  verifyRole("SELLER"),
+  getMySellerProfile
+);
 
+// Update Own Seller Profile
+router.patch(
+  "/me",
+  verifyToken,
+  verifyRole("SELLER"),
+  updateMySellerProfile
+);
 // Approve Seller Application (Only Admin)
 router.patch(
   "/:id/approve",

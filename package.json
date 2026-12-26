@@ -26,6 +26,7 @@
     "jsonwebtoken": "^9.0.3",
     "mongodb": "^7.10.1",
     "mongoose": "^9.13.6",
+    "multer": "^2.5.0",
     "sslcommerz-lts": "^1.2.0"
   },
   "devDependencies": {
@@ -33,6 +34,7 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.3.0",
     "@types/node": "^26.6.12",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2"

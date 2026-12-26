@@ -224,3 +224,90 @@ export const toggleUserVerification = async (
     });
   }
 };
+// Update Own User Profile
+export const updateUserProfile = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const authReq = req as Request & {
+      user?: {
+        id: string;
+        role: string;
+      };
+    };
+
+    if (!authReq.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Please login first.",
+      });
+    }
+
+    const { name, phone, address, profileImage } = req.body;
+
+    if (
+      name !== undefined &&
+      (typeof name !== "string" || !name.trim())
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Name cannot be empty.",
+      });
+    }
+
+    if (
+      [phone, address, profileImage].some(
+        (value) =>
+          value !== undefined && typeof value !== "string"
+      )
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid profile information.",
+      });
+    }
+
+    const updates: {
+      name?: string;
+      phone?: string;
+      address?: string;
+      profileImage?: string;
+    } = {};
+
+    if (name !== undefined) updates.name = name.trim();
+    if (phone !== undefined) updates.phone = phone.trim();
+    if (address !== undefined) updates.address = address.trim();
+
+    if (profileImage !== undefined) {
+      updates.profileImage = profileImage.trim();
+    }
+
+    const user = await User.findByIdAndUpdate(
+      authReq.user.id,
+      { $set: updates },
+      {
+        new: true,
+        runValidators: true,
+      }
+    ).select("-password");
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Profile updated successfully.",
+      data: user,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update profile.",
+    });
+  }
+};
