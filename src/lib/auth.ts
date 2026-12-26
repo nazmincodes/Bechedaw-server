@@ -70,5 +70,12 @@ export const auth = betterAuth({
     },
   },
 
-  plugins: [jwt()],
+  plugins: [
+    jwt({
+      jwt: {
+        expirationTime: "7d",
+      },
+    }),
+  ],
 });
+
