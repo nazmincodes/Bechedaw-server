@@ -29,6 +29,22 @@ const sellerApplicationSchema = new Schema(
       required: true,
     },
 
+    nidOrDocument: {
+      type: String,
+      required: true,
+    },
+
+    reviewedBy: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+
+    reviewedAt: {
+      type: Date,
+      default: null,
+    },
+
     status: {
       type: String,
       enum: ["PENDING", "APPROVED", "REJECTED"],

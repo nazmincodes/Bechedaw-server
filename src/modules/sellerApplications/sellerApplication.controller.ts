@@ -3,158 +3,69 @@ import SellerApplication from "./sellerApplication.model.js";
 import User from "../users/user.model.js";
 
 // Create Seller Application
-export const createSellerApplication = async (
-  req: Request,
-  res: Response
-) => {
+export const createSellerApplication = async (req: Request, res: Response) => {
   try {
-    const authReq = req as Request & {
-      user?: {
-        id: string;
-        role: string;
-      };
-    };
-
-    if (!authReq.user) {
-      return res.status(401).json({
-        success: false,
-        message: "Please login first.",
-      });
-    }
-
-    const user = authReq.user.id;
-
-    const {
-      businessName,
-      phone,
-      address,
-      description,
-    } = req.body;
-
-    // Check Existing Pending Application
-    const existingApplication = await SellerApplication.findOne({
-      user,
-      status: "PENDING",
-    });
-
-    if (existingApplication) {
-      return res.status(400).json({
-        success: false,
-        message: "You already have a pending application",
-      });
-    }
-
-    // Create Application
-    const application = await SellerApplication.create({
-      user,
-      businessName,
-      phone,
-      address,
-      description,
-    });
-
-    return res.status(201).json({
-      success: true,
-      message: "Seller application submitted successfully",
-      data: application,
-    });
+    const authReq = req as Request & { user?: { id: string; role: string } };
+    if (!authReq.user) return res.status(401).json({ success: false, message: "Please login first." });
+    const { businessName, phone, address, description } = req.body;
+    if (!req.file) return res.status(400).json({ success: false, message: "NID or document image is required." });
+    const existingApplication = await SellerApplication.findOne({ user: authReq.user.id, status: "PENDING" });
+    if (existingApplication) return res.status(400).json({ success: false, message: "You already have a pending application" });
+    const apiKey = process.env.IMGBB_API_KEY;
+    if (!apiKey) return res.status(500).json({ success: false, message: "Document upload is not configured." });
+    const form = new FormData();
+    form.append("image", new Blob([new Uint8Array(req.file.buffer)], { type: req.file.mimetype }), req.file.originalname);
+    const uploadResponse = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, { method: "POST", body: form });
+    const uploadResult = await uploadResponse.json() as { success?: boolean; data?: { display_url?: string }; error?: { message?: string } };
+    if (!uploadResponse.ok || !uploadResult.success || !uploadResult.data?.display_url) throw new Error(uploadResult.error?.message || "Document upload failed.");
+    const application = await SellerApplication.create({ user: authReq.user.id, businessName, phone, address, description, nidOrDocument: uploadResult.data.display_url });
+    return res.status(201).json({ success: true, message: "Seller application submitted successfully", data: application });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Failed to submit seller application",
-    });
+    return res.status(500).json({ success: false, message: error instanceof Error ? error.message : "Failed to submit seller application" });
   }
 };
 
 // Approve Seller Application
-export const approveSellerApplication = async (
-  req: Request,
-  res: Response
-) => {
+export const approveSellerApplication = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
-
-    const application = await SellerApplication.findById(id);
-
-    if (!application) {
-      return res.status(404).json({
-        success: false,
-        message: "Seller application not found",
-      });
-    }
-
-    if (application.status !== "PENDING") {
-      return res.status(400).json({
-        success: false,
-        message: "This application has already been processed",
-      });
-    }
-
-    // Update User Role
-    await User.findByIdAndUpdate(application.user, {
-      role: "SELLER",
-    });
-
-    // Update Application Status
+    const authReq = req as Request & { user?: { id: string } };
+    const application = await SellerApplication.findById(req.params.id);
+    if (!application) return res.status(404).json({ success: false, message: "Seller application not found" });
+    if (application.status !== "PENDING") return res.status(400).json({ success: false, message: "This application has already been processed" });
+    await User.findByIdAndUpdate(application.user, { role: "SELLER" });
     application.status = "APPROVED";
+    application.reviewedBy = authReq.user?.id as any;
+    application.reviewedAt = new Date();
     await application.save();
-
-    return res.status(200).json({
-      success: true,
-      message: "Seller application approved successfully",
-      data: application,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Failed to approve seller application",
-    });
-  }
+    return res.status(200).json({ success: true, message: "Seller application approved successfully", data: application });
+  } catch { return res.status(500).json({ success: false, message: "Failed to approve seller application" }); }
 };
 
 // Reject Seller Application
-export const rejectSellerApplication = async (
-  req: Request,
-  res: Response
-) => {
+export const rejectSellerApplication = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
-    const { rejectionReason } = req.body;
-
-    const application = await SellerApplication.findById(id);
-
-    if (!application) {
-      return res.status(404).json({
-        success: false,
-        message: "Seller application not found",
-      });
-    }
-
-    if (application.status !== "PENDING") {
-      return res.status(400).json({
-        success: false,
-        message: "This application has already been processed",
-      });
-    }
-
+    const authReq = req as Request & { user?: { id: string } };
+    const application = await SellerApplication.findById(req.params.id);
+    if (!application) return res.status(404).json({ success: false, message: "Seller application not found" });
+    if (application.status !== "PENDING") return res.status(400).json({ success: false, message: "This application has already been processed" });
     application.status = "REJECTED";
-    application.rejectionReason =
-      rejectionReason || "Application rejected";
-
+    application.rejectionReason = req.body.rejectionReason || "Application rejected";
+    application.reviewedBy = authReq.user?.id as any;
+    application.reviewedAt = new Date();
     await application.save();
-
-    return res.status(200).json({
-      success: true,
-      message: "Seller application rejected successfully",
-      data: application,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Failed to reject seller application",
-    });
-  }
+    return res.status(200).json({ success: true, message: "Seller application rejected successfully", data: application });
+  } catch { return res.status(500).json({ success: false, message: "Failed to reject seller application" }); }
 };
+// Get latest application for the logged-in applicant
+export const getMySellerApplication = async (req: Request, res: Response) => {
+  try {
+    const authReq = req as Request & { user?: { id: string } };
+    if (!authReq.user) return res.status(401).json({ success: false, message: "Please login first." });
+    const application = await SellerApplication.findOne({ user: authReq.user.id }).sort({ createdAt: -1 });
+    return res.status(200).json({ success: true, data: application });
+  } catch { return res.status(500).json({ success: false, message: "Failed to retrieve application status." }); }
+};
+
 // Get All Seller Applications (Admin Only)
 export const getAllSellerApplications = async (
   req: Request,

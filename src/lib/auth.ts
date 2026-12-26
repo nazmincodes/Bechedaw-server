@@ -46,6 +46,11 @@ export const auth = betterAuth({
         defaultValue: "USER",
         input: false,
       },
+      phone: {
+        type: "string",
+        required: false,
+        input: true,
+      },
     },
   },
 
@@ -56,9 +61,12 @@ export const auth = betterAuth({
           await User.updateOne(
             { email: newUser.email.toLowerCase() },
             {
-              $setOnInsert: {
+              $set: {
                 name: newUser.name,
                 email: newUser.email.toLowerCase(),
+                ...(typeof newUser.phone === "string" ? { phone: newUser.phone } : {}),
+              },
+              $setOnInsert: {
                 password: "BETTER_AUTH_MANAGED",
                 role: "USER",
               },
