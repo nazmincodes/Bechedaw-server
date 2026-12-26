@@ -160,32 +160,86 @@ export const updateOrderStatus = async (
       };
     };
 
-    const { id } = req.params;
-    const { orderStatus } = req.body;
-
-    const allowedStatuses = [
-      "CONFIRMED",
-      "SHIPPED",
-      "DELIVERED",
-      "CANCELLED",
-    ];
-
-    if (!allowedStatuses.includes(orderStatus)) {
-      return res.status(400).json({
+    if (!authReq.user) {
+      return res.status(401).json({
         success: false,
-        message: "Invalid order status",
+        message: "Please login first.",
       });
     }
 
-    const order = await Order.findOne({
-      _id: id,
-      seller: authReq.user?.id,
-    });
+    const { id } = req.params;
+    const { orderStatus } = req.body;
+
+    const order = await Order.findById(id);
 
     if (!order) {
       return res.status(404).json({
         success: false,
         message: "Order not found",
+      });
+    }
+
+    // Buyer can only confirm delivery
+    if (authReq.user.role === "USER") {
+      if (order.buyer.toString() !== authReq.user.id) {
+        return res.status(403).json({
+          success: false,
+          message: "You cannot update this order",
+        });
+      }
+
+      if (
+        orderStatus !== "DELIVERED" ||
+        order.orderStatus !== "SHIPPED"
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "You can only confirm a shipped order as delivered",
+        });
+      }
+    }
+
+    // Seller can ship or cancel their own order
+    else if (authReq.user.role === "SELLER") {
+      if (order.seller.toString() !== authReq.user.id) {
+        return res.status(403).json({
+          success: false,
+          message: "You cannot update this order",
+        });
+      }
+
+      if (orderStatus === "SHIPPED") {
+        if (
+          order.orderStatus !== "CONFIRMED" ||
+          order.paymentStatus !== "PAID"
+        ) {
+          return res.status(400).json({
+            success: false,
+            message: "Only paid and confirmed orders can be shipped",
+          });
+        }
+      } else if (orderStatus === "CANCELLED") {
+        if (
+          order.orderStatus !== "PENDING" ||
+          order.paymentStatus !== "UNPAID"
+        ) {
+          return res.status(400).json({
+            success: false,
+            message: "This order cannot be cancelled",
+          });
+        }
+      } else {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid seller order status",
+        });
+      }
+    }
+
+    else {
+      return res.status(403).json({
+        success: false,
+        message: "You do not have permission",
       });
     }
 
@@ -198,6 +252,8 @@ export const updateOrderStatus = async (
       data: order,
     });
   } catch (error) {
+    console.error("Update order status error:", error);
+
     return res.status(500).json({
       success: false,
       message: "Failed to update order status",

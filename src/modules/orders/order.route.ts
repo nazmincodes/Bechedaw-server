@@ -14,11 +14,37 @@ import { verifyRole } from "../../middlewares/role.middleware.js";
 
 const router = Router();
 
-router.post("/", verifyToken, verifyRole("USER"), createOrder);
+// Buyer and Seller can purchase products
+router.post(
+  "/",
+  verifyToken,
+  verifyRole("USER", "SELLER"),
+  createOrder
+);
 
-router.get("/my-orders", verifyToken, verifyRole("USER"), getBuyerOrders);
+// Buyer and Seller can view their purchases
+router.get(
+  "/my-orders",
+  verifyToken,
+  verifyRole("USER", "SELLER"),
+  getBuyerOrders
+);
 
-router.get("/seller", verifyToken, verifyRole("SELLER"), getSellerOrders);
+// Seller received orders
+router.get(
+  "/seller",
+  verifyToken,
+  verifyRole("SELLER"),
+  getSellerOrders
+);
+
+// Buyer confirms delivery / Seller updates shipment
+router.patch(
+  "/:id/status",
+  verifyToken,
+  verifyRole("USER", "SELLER"),
+  updateOrderStatus
+);
 
 // Admin Order Management
 router.get(
@@ -33,13 +59,6 @@ router.patch(
   verifyToken,
   verifyRole("ADMIN"),
   adminUpdateOrderStatus
-);
-
-router.patch(
-  "/:id/status",
-  verifyToken,
-  verifyRole("SELLER"),
-  updateOrderStatus
 );
 
 export default router;

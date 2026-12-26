@@ -26,7 +26,7 @@ router.post("/sslcommerz/ipn", sslPaymentIPN);
 router.post(
   "/",
   verifyToken,
-  verifyRole("USER"),
+  verifyRole("USER", "SELLER"),
   createPayment
 );
 

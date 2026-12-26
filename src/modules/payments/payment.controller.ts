@@ -1,4 +1,4 @@
-
+import Listing from "../listings/listing.model.js";
 import { Request, Response } from "express";
 import Payment from "./payment.model.js";
 import Order from "../orders/order.model.js";
@@ -49,6 +49,12 @@ export const createPayment = async (
       return res.status(403).json({
         success: false,
         message: "You cannot pay for another user's order",
+      });
+    }
+    if (order.orderStatus === "CANCELLED") {
+      return res.status(400).json({
+        success: false,
+        message: "Cancelled orders cannot be paid",
       });
     }
 
@@ -185,6 +191,7 @@ export const initiateSSLPayment = async (
         message: "Order is already paid",
       });
     }
+
 
     if (order.totalAmount < 10 || order.totalAmount > 500000) {
       return res.status(400).json({
@@ -355,8 +362,55 @@ const verifyAndCompletePayment = async (
   if (order.paymentStatus === "PAID") {
     return false;
   }
+      if (order.orderStatus === "CANCELLED") {
+      return false;
+    }
+
+    const listing = await Listing.findOneAndUpdate(
+      {
+        _id: order.listing,
+        status: "APPROVED",
+      },
+      {
+        $set: { status: "SOLD" },
+      },
+      { new: true }
+    );
+
+    if (!listing) {
+      return false;
+    }
 
   // Atomically update payment status
+  const updatedOrder = await Order.findOneAndUpdate(
+    {
+      _id: order._id,
+      paymentStatus: "UNPAID",
+      orderStatus: { $ne: "CANCELLED" },
+    },
+    {
+      $set: {
+        paymentStatus: "PAID",
+        orderStatus: "CONFIRMED",
+      },
+    },
+    { new: true }
+  );
+
+  if (!updatedOrder) {
+    await Listing.findOneAndUpdate(
+      {
+        _id: listing._id,
+        status: "SOLD",
+      },
+      {
+        $set: { status: "APPROVED" },
+      }
+    );
+
+    return false;
+  }
+
   const updatedPayment = await Payment.findOneAndUpdate(
     {
       _id: payment._id,
@@ -369,24 +423,11 @@ const verifyAndCompletePayment = async (
   );
 
   if (!updatedPayment) {
-    const latestPayment = await Payment.findById(payment._id);
-
-    return latestPayment?.status === "SUCCESS";
+    return false;
   }
-
-  await Order.findOneAndUpdate(
-    {
-      _id: order._id,
-      paymentStatus: "UNPAID",
-    },
-    {
-      $set: { paymentStatus: "PAID" },
-    }
-  );
 
   return true;
 };
-
 
 // SSLCommerz Success Callback
 export const sslPaymentSuccess = async (
@@ -485,7 +526,7 @@ export const sslPaymentCancel = async (
     );
   }
 };
- 
+
 // SSLCommerz IPN Callback
 export const sslPaymentIPN = async (
   req: Request,
